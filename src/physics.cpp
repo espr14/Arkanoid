@@ -1,6 +1,10 @@
 #include "physics.h"
 #include <cmath>
 
+float sq(float x) {
+    return x * x;
+}  
+
 bool Physics::rect_collide(const Rect& a, const Rect& b) {
     return !(a.x + a.w < b.x || b.x + b.w < a.x ||
              a.y + a.h < b.y || b.y + b.h < a.y);
@@ -18,7 +22,7 @@ bool Physics::circle_rect_collide(const Circle& c, const Rect& r) {
 
     float dx = c.x - closest_x;
     float dy = c.y - closest_y;
-    return (dx * dx + dy * dy) < (c.r * c.r);
+    return (sq(dx) + sq(dy)) < sq(c.r);
 }
 
 bool Physics::point_in_rect(float x, float y, const Rect& r) {
@@ -42,7 +46,7 @@ void Physics::get_paddle_normal(const Circle& ball, const Rect& paddle, float& n
 
     float dx = ball.x - closest_x;
     float dy = ball.y - closest_y;
-    float len = sqrt(dx * dx + dy * dy);
+    float len = sqrt(sq(dx) + sq(dy));
 
     if (len > 0) {
         nx = dx / len;

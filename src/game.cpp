@@ -4,7 +4,7 @@
 
 Game::Game(int width, int height)
     : renderer(width, height), paddle(350, 560, 100, 15),
-      ball(400, 550, 5), brick_grid(width, height),
+      ball(400, 550, 5, 0, 50, width, height), brick_grid(30, 50, width, height),
       width(width), height(height), score(0), balls_remaining(3),
       state(GameState::BALL_RELEASED), running(true), space_pressed(false) {
 }
@@ -32,7 +32,7 @@ bool Game::update(float dt) {
     }
 
     paddle.update(false, false, -1, false);
-    ball.update(dt, width, height);
+    ball.update(dt);
 
     Rect paddle_bounds = paddle.get_bounds();
     Circle ball_bounds = ball.get_bounds();
@@ -79,26 +79,29 @@ void Game::render() {
 
     std::stringstream ss;
     ss << "Score: " << score;
-    renderer.draw_text(ss.str(), 10, 10, 0xFFFFFF);
+    renderer.draw_text(ss.str(), 10, 10, Color(0xFFFFFF));
 
     ss.str("");
     ss << "Balls: " << balls_remaining;
-    renderer.draw_text(ss.str(), 650, 10, 0xFFFFFF);
+    renderer.draw_text(ss.str(), 650, 10, Color(0xFFFFFF));
 
-    if (state == GameState::BALL_RELEASED) {
-        renderer.draw_text("Press SPACE to release ball", 200, 300, 0xFFFFFF);
-    } else if (state == GameState::GAME_OVER_WIN) {
-        renderer.draw_text("YOU WIN!", 300, 300, 0xFFFF00);
-    } else if (state == GameState::GAME_OVER_LOSS) {
-        renderer.draw_text("GAME OVER!", 300, 300, 0xFF0000);
+    switch(state) {
+        case GameState::BALL_RELEASED:
+            renderer.draw_text("Press SPACE to release ball", 200, 300, Color(0xFFFFFF));
+            break;
+        case GameState::GAME_OVER_WIN:
+            renderer.draw_text("YOU WIN!", 300, 300, Color(0xFFFF00));
+            break;
+        case GameState::GAME_OVER_LOSS:
+            renderer.draw_text("GAME OVER!", 300, 300, Color(0xFF0000));
+            break;
+        default: break;
     }
 
     renderer.present();
 }
 
 void Game::handle_input(bool left_key, bool right_key, bool space_key, int mouse_x, bool mouse_active) {
-    Rect paddle_bounds = paddle.get_bounds();
-
     paddle.update(left_key, right_key, mouse_x, mouse_active);
 
     if (space_key && !space_pressed) {
@@ -112,7 +115,6 @@ void Game::handle_input(bool left_key, bool right_key, bool space_key, int mouse
 
 void Game::release_ball() {
     if (state == GameState::BALL_RELEASED) {
-        Rect paddle_bounds = paddle.get_bounds();
         float release_vx = 200.0f;
         float release_vy = -300.0f;
 

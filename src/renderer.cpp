@@ -2,6 +2,10 @@
 #include <iostream>
 #include <cmath>
 
+static SDL_Color to_sdl_color(const Color& color) {
+    return SDL_Color{color.r, color.g, color.b, 255};
+}
+
 Renderer::Renderer(int width, int height)
     : width(width), height(height), window(nullptr), renderer(nullptr), font(nullptr) {}
 
@@ -74,23 +78,15 @@ void Renderer::shutdown() {
     SDL_Quit();
 }
 
-void Renderer::draw_rect(float x, float y, float w, float h, uint32_t color) {
-    SDL_SetRenderDrawColor(renderer,
-        (color >> 16) & 0xFF,
-        (color >> 8) & 0xFF,
-        color & 0xFF,
-        255);
+void Renderer::draw_rect(float x, float y, float w, float h, const Color& color) {
+    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, 255);
 
     SDL_Rect rect = {(int)x, (int)y, (int)w, (int)h};
     SDL_RenderFillRect(renderer, &rect);
 }
 
-void Renderer::draw_circle(float x, float y, float radius, uint32_t color) {
-    SDL_SetRenderDrawColor(renderer,
-        (color >> 16) & 0xFF,
-        (color >> 8) & 0xFF,
-        color & 0xFF,
-        255);
+void Renderer::draw_circle(float x, float y, float radius, const Color& color) {
+    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, 255);
 
     for (float angle = 0; angle < 6.28f; angle += 0.1f) {
         float x1 = x + radius * cos(angle);
@@ -101,15 +97,10 @@ void Renderer::draw_circle(float x, float y, float radius, uint32_t color) {
     }
 }
 
-void Renderer::draw_text(const std::string& text, float x, float y, uint32_t color) {
+void Renderer::draw_text(const std::string& text, float x, float y, const Color& color) {
     if (!font) return;
 
-    SDL_Color sdl_color = {
-        (uint8_t)((color >> 16) & 0xFF),
-        (uint8_t)((color >> 8) & 0xFF),
-        (uint8_t)(color & 0xFF),
-        255
-    };
+    SDL_Color sdl_color = to_sdl_color(color);
 
     SDL_Surface* surface = TTF_RenderText_Solid(font, text.c_str(), sdl_color);
     if (surface) {

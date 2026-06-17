@@ -1,8 +1,13 @@
 #include "brick.h"
 #include "renderer.h"
 
-Brick::Brick(float x, float y, float w, float h, int points, uint32_t color)
-    : x(x), y(y), w(w), h(h), points(points), color(color), active(true) {}
+Brick::Brick(float x, float y, float w, float h, int points, const Color& color)
+    : points(points), color(color), active(true) {
+    this->x = x;
+    this->y = y;
+    this->w = w;
+    this->h = h;
+}
 
 void Brick::render(Renderer* renderer) {
     if (active) {

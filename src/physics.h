@@ -1,6 +1,7 @@
 #pragma once
 
-struct Rect {
+class Rect {
+public:
     float x, y, w, h;
 };
 
