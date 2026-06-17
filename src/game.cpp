@@ -1,6 +1,7 @@
 #include "game.h"
 #include "physics.h"
 #include <sstream>
+#include <random>
 
 Game::Game(int width, int height)
     : renderer(width, height), paddle(350, 560, 100, 15),
@@ -26,6 +27,23 @@ bool Game::init() {
     return true;
 }
 
+// float in [min, max)
+float random_float(float min, float max) {
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+    std::uniform_real_distribution<float> dist(min, max);
+    return dist(gen);
+}
+
+void rotate(float& x, float& y, float angle) {
+    float cos_a = cos(angle);
+    float sin_a = sin(angle);
+    float new_x = x * cos_a - y * sin_a;
+    float new_y = x * sin_a + y * cos_a;
+    x = new_x;
+    y = new_y;
+}
+
 bool Game::update(float dt) {
     if (state == GameState::GAME_OVER_WIN || state == GameState::GAME_OVER_LOSS) {
         return false;
@@ -40,6 +58,8 @@ bool Game::update(float dt) {
     if (ball.is_active() && Physics::circle_rect_collide(ball_bounds, paddle_bounds)) {
         float nx, ny;
         Physics::get_paddle_normal(ball_bounds, paddle_bounds, nx, ny);
+        // make paddle a little random
+        rotate(ball.vx, ball.vy, random_float(-1.f, 1.f));
         Physics::reflect_ball(ball.vx, ball.vy, nx, ny);
 
         if (ball.get_y() < paddle_bounds.y) {
