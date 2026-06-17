@@ -81,7 +81,7 @@ void Renderer::draw_rect(float x, float y, float w, float h, uint32_t color) {
         color & 0xFF,
         255);
 
-    SDL_FRect rect = {x, y, w, h};
+    SDL_Rect rect = {(int)x, (int)y, (int)w, (int)h};
     SDL_RenderFillRect(renderer, &rect);
 }
 
@@ -115,7 +115,7 @@ void Renderer::draw_text(const std::string& text, float x, float y, uint32_t col
     if (surface) {
         SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
         if (texture) {
-            SDL_FRect rect = {x, y, (float)surface->w, (float)surface->h};
+            SDL_Rect rect = {(int)x, (int)y, surface->w, surface->h};
             SDL_RenderCopy(renderer, texture, nullptr, &rect);
             SDL_DestroyTexture(texture);
         }

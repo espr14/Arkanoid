@@ -42,8 +42,8 @@ bool Game::update(float dt) {
         Physics::get_paddle_normal(ball_bounds, paddle_bounds, nx, ny);
         Physics::reflect_ball(ball.vx, ball.vy, nx, ny);
 
-        if (ball.y < paddle_bounds.y) {
-            ball.y = paddle_bounds.y - ball.r;
+        if (ball.get_y() < paddle_bounds.y) {
+            ball.set_y(paddle_bounds.y - ball_bounds.r);
         }
     }
 
@@ -113,7 +113,6 @@ void Game::handle_input(bool left_key, bool right_key, bool space_key, int mouse
 void Game::release_ball() {
     if (state == GameState::BALL_RELEASED) {
         Rect paddle_bounds = paddle.get_bounds();
-        float center_x = paddle_bounds.x + paddle_bounds.w / 2;
         float release_vx = 200.0f;
         float release_vy = -300.0f;
 
@@ -131,8 +130,4 @@ void Game::reset() {
     state = GameState::BALL_RELEASED;
     brick_grid.init();
     ball.attach_to_paddle(paddle.get_bounds().x, paddle.get_bounds().w);
-}
-
-bool Game::should_close() const {
-    return !running;
 }

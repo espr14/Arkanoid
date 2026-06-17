@@ -51,8 +51,10 @@ int main(int argc, char* argv[]) {
                     mouse_active = true;
                     break;
 
-                case SDL_MOUSELEAVE:
-                    mouse_active = false;
+                case SDL_WINDOWEVENT:
+                    if (event.window.event == SDL_WINDOWEVENT_LEAVE) {
+                        mouse_active = false;
+                    }
                     break;
             }
         }
