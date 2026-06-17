@@ -76,7 +76,6 @@ make clean
 - **Screen Resolution**: 800x600
 - **Ball Speed**: 400 pixels/second
 - **Paddle Speed**: 400 pixels/second
-- **Brick Points**: 100 (red/green), 50 (blue/yellow)
 - **Starting Balls**: 3
 - **FPS Target**: 60 FPS (with V-Sync)
 
